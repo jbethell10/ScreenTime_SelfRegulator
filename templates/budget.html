@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% set show_nav = true %}
+{% set active_page = 'budget' %}
+{% block content %}
+<div class="px-5 pt-8 pb-6 font-display">
+  <h1 class="text-2xl font-bold crt-glow" data-tw=">> PARAMETER CONFIG">&gt;&gt; PARAMETER CONFIG</h1>
+  <p class="text-[var(--crt-green-dim)] text-sm mt-1">Define daily screen-time limits per target category</p>
+</div>
+
+<form method="POST" class="px-5 flex flex-col gap-3 font-display" id="budget-form">
+  <div id="rows" class="flex flex-col gap-3">
+    {% if budgets %}
+      {% for b in budgets %}
+      <div class="row flex gap-2 items-center">
+        <input
+          name="category"
+          type="text"
+          value="{{ b.category }}"
+          placeholder="CATEGORY (E.G. SOCIAL)"
+          class="crt-input flex-1 rounded px-4 py-3 text-sm uppercase"
+          required
+        />
+        <div class="relative">
+          <input
+            name="minutes"
+            type="number"
+            value="{{ b.minutes_per_day }}"
+            placeholder="MIN"
+            min="1"
+            max="480"
+            class="crt-input w-20 rounded px-3 py-3 text-sm text-center"
+            required
+          />
+        </div>
+        <button type="button" onclick="removeRow(this)" class="text-[var(--crt-green-dim)] hover:text-red-400 transition-colors p-1">
+          [X]
+        </button>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="row flex gap-2 items-center">
+        <input name="category" type="text" placeholder="E.G. SOCIAL MEDIA"
+          class="crt-input flex-1 rounded px-4 py-3 text-sm uppercase" required />
+        <input name="minutes" type="number" placeholder="MIN" min="1" max="480"
+          class="crt-input w-20 rounded px-3 py-3 text-sm text-center" required />
+        <button type="button" onclick="removeRow(this)" class="text-[var(--crt-green-dim)] hover:text-red-400 transition-colors p-1">
+          [X]
+        </button>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="text-xs text-[var(--crt-green-dim)] text-right -mt-1 pr-8">minutes / day</div>
+
+  <button
+    type="button"
+    onclick="addRow()"
+    class="flex items-center gap-2 text-[var(--crt-green)] text-sm py-2 hover:crt-glow transition-colors"
+  >
+    [ + ADD CATEGORY ]
+  </button>
+
+  <div class="crt-panel rounded p-4 mt-2">
+    <p class="text-[var(--crt-green-dim)] text-xs leading-relaxed">
+      &gt; THESE ARE YOUR SURVEILLANCE THRESHOLDS. EXCEEDING A LIMIT WILL FLAG
+      THE CATEGORY AS A VIOLATION DURING SELF-REGULATION CHECK-IN.
+    </p>
+  </div>
+
+  <button
+    type="submit"
+    class="crt-btn rounded py-3 mt-2"
+  >
+    [ SAVE PARAMETERS ]
+  </button>
+
+  {% if budgets %}
+  <a href="/home" class="text-center text-[var(--crt-green-dim)] text-sm py-2">[ CANCEL ]</a>
+  {% endif %}
+</form>
+
+<script>
+const rowTemplate = `
+  <div class="row flex gap-2 items-center">
+    <input name="category" type="text" placeholder="E.G. VIDEO" required
+      class="crt-input flex-1 rounded px-4 py-3 text-sm uppercase" />
+    <input name="minutes" type="number" placeholder="MIN" min="1" max="480" required
+      class="crt-input w-20 rounded px-3 py-3 text-sm text-center" />
+    <button type="button" onclick="removeRow(this)" class="text-[var(--crt-green-dim)] hover:text-red-400 transition-colors p-1">
+      [X]
+    </button>
+  </div>`;
+
+function addRow() {
+  document.getElementById('rows').insertAdjacentHTML('beforeend', rowTemplate);
+}
+
+function removeRow(btn) {
+  const rows = document.querySelectorAll('.row');
+  if (rows.length > 1) btn.closest('.row').remove();
+}
+</script>
+{% endblock %}

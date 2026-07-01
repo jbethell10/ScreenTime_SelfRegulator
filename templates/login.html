@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex flex-col justify-center min-h-screen px-6">
+  <div class="mb-10 text-center font-display">
+    <p class="text-xs text-[var(--crt-green-dim)] mb-1">/// SECURE UPLINK ESTABLISHED</p>
+    <h1 class="text-4xl font-bold crt-glow" data-tw="SCREENFIT_OS v2.1">SCREENFIT_OS v2.1</h1>
+    <p class="text-[var(--crt-green-dim)] mt-1 text-sm">&gt; ENTER CREDENTIALS TO ACCESS TERMINAL</p>
+  </div>
+
+  {% if error %}
+  <div class="crt-panel border-red-500 text-red-400 rounded px-4 py-3 mb-4 text-sm font-display">
+    !! ERROR: {{ error }}
+  </div>
+  {% endif %}
+
+  <form method="POST" class="flex flex-col gap-3 font-display text-lg">
+    <label class="text-xs text-[var(--crt-green-dim)]">&gt; USERNAME</label>
+    <input
+      name="username"
+      type="text"
+      placeholder="user_id"
+      autocomplete="username"
+      class="crt-input rounded px-4 py-3 text-base"
+      required
+    />
+    <label class="text-xs text-[var(--crt-green-dim)] mt-1">&gt; PASSWORD</label>
+    <input
+      name="password"
+      type="password"
+      placeholder="••••••••"
+      autocomplete="current-password"
+      class="crt-input rounded px-4 py-3 text-base"
+      required
+    />
+    <button
+      type="submit"
+      class="crt-btn rounded py-3 mt-3 font-display text-lg"
+    >
+      [ AUTHENTICATE ]
+    </button>
+  </form>
+
+  <p class="text-center text-[var(--crt-green-dim)] text-sm mt-6 font-display">
+    NO PROFILE ON FILE?
+    <a href="/register" class="text-[var(--crt-green)] crt-glow">&gt; REGISTER</a>
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+screentime.db
+notify_checkin.log
+.DS_Store

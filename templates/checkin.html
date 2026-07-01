@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% set show_nav = true %}
+{% set active_page = 'checkin' %}
+{% block content %}
+
+<div class="px-5 pt-8 pb-4 font-display">
+  <h1 class="text-2xl font-bold crt-glow" data-tw=">> SELF-REGULATION">&gt;&gt; SELF-REGULATION</h1>
+  <p class="text-[var(--crt-green-dim)] text-sm mt-1">DAILY COMPLIANCE AUDIT — {{ today }}</p>
+</div>
+
+{% if not stats %}
+<div class="mx-5 mt-2 crt-panel rounded p-5 text-center font-display">
+  <p class="text-sm text-[var(--crt-green-dim)]">&gt; NO PARAMETERS ON FILE. CONFIGURE A BUDGET BEFORE RUNNING AN AUDIT.</p>
+  <a href="/budget" class="block crt-btn rounded py-3 text-sm mt-4">[ SET BUDGET ]</a>
+</div>
+{% else %}
+
+<!-- Verdict banner -->
+<div class="mx-5 mb-5 crt-panel rounded p-5 text-center font-display {% if compliant %}border-[var(--crt-green)]{% else %}border-red-500{% endif %}">
+  <p class="text-xs text-[var(--crt-green-dim)] mb-1">SCANNING TODAY'S SESSION LOGS...</p>
+  {% if compliant %}
+  <p class="text-2xl crt-glow text-[var(--crt-green)]" data-tw=">>> COMPLIANT — ALL TARGETS HELD">&gt;&gt;&gt; COMPLIANT — ALL TARGETS HELD</p>
+  {% else %}
+  <p class="text-2xl text-red-400" data-tw=">>> VIOLATION DETECTED — {{ violations|length }} BREACH(ES)" style="text-shadow: 0 0 4px rgba(255,60,60,0.7);">&gt;&gt;&gt; VIOLATION DETECTED — {{ violations|length }} BREACH(ES)</p>
+  {% endif %}
+</div>
+
+<!-- Per-category audit -->
+<div class="px-5 mb-4 font-display">
+  <h2 class="text-xs text-[var(--crt-green-dim)] tracking-wider mb-3">// AUDIT TRAIL</h2>
+  <div class="flex flex-col gap-2">
+    {% for s in stats %}
+    <div class="crt-panel rounded p-3 flex items-center justify-between">
+      <div>
+        <p class="text-sm {% if s.over %}text-red-400{% else %}text-[var(--crt-green)]{% endif %}">{{ s.category|upper }}</p>
+        <p class="text-xs text-[var(--crt-green-dim)]">{{ s.used }}M / {{ s.budget }}M</p>
+      </div>
+      <span class="text-xs px-2 py-1 rounded border {% if s.over %}border-red-500 text-red-400{% else %}border-[var(--crt-green)] text-[var(--crt-green)]{% endif %}">
+        {% if s.over %}[ BREACH ]{% else %}[ HOLD ]{% endif %}
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Acknowledgement -->
+<div class="px-5 font-display">
+  {% if existing %}
+  <div class="crt-panel rounded p-4 text-center">
+    <p class="text-sm text-[var(--crt-green)] crt-glow">&gt; LOG ENTRY CONFIRMED</p>
+    <p class="text-xs text-[var(--crt-green-dim)] mt-1">Acknowledged at {{ existing.confirmed_at[11:19] }} · Verdict: {% if existing.complied %}COMPLIANT{% else %}NON-COMPLIANT{% endif %}</p>
+    <form method="POST" class="mt-3">
+      <button type="submit" class="text-xs text-[var(--crt-green-dim)] hover:text-[var(--crt-green)] underline">[ RE-SCAN &amp; RE-CONFIRM ]</button>
+    </form>
+  </div>
+  {% else %}
+  <form method="POST">
+    <button type="submit" class="w-full crt-btn rounded py-3">
+      [ ACKNOWLEDGE COMPLIANCE STATUS ]
+    </button>
+  </form>
+  <p class="text-xs text-[var(--crt-green-dim)] text-center mt-3">
+    &gt; Confirming logs today's audit result permanently. This cannot be skipped —
+    the system expects one entry per day.
+  </p>
+  {% endif %}
+</div>
+
+{% endif %}
+
+{% endblock %}

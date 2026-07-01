@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% set show_nav = true %}
+{% set active_page = 'home' %}
+{% block content %}
+
+<!-- Header -->
+<div class="flex items-center justify-between px-5 pt-8 pb-2 font-display">
+  <div>
+    <p class="text-[var(--crt-green-dim)] text-xs">STATUS: ONLINE</p>
+    <h1 class="text-2xl font-bold crt-glow" data-tw="OPERATOR: {{ username|upper }}">OPERATOR: {{ username|upper }}</h1>
+  </div>
+  <a href="/logout" class="text-[var(--crt-green-dim)] text-xs hover:text-[var(--crt-green)]">[ LOGOUT ]</a>
+</div>
+
+<div class="px-5 flex items-center justify-between text-xs font-display text-[var(--crt-green-dim)] pb-3 border-b crt-border mb-4">
+  <span>DATE: {{ today }}</span>
+  <span>{% if checked_in %}SELF-REG: <span class="text-[var(--crt-green)]">LOGGED</span>{% else %}SELF-REG: <span class="text-red-400">PENDING</span>{% endif %}</span>
+</div>
+
+{% if not budgets %}
+<!-- No budget set yet -->
+<div class="mx-5 mt-4 crt-panel rounded p-5 text-center font-display">
+  <p class="text-lg crt-glow" data-tw=">> NO PARAMETERS DETECTED">&gt;&gt; NO PARAMETERS DETECTED</p>
+  <p class="text-[var(--crt-green-dim)] text-sm mt-2 mb-4">Define daily screen-time limits to begin surveillance</p>
+  <a href="/budget" class="block crt-btn rounded py-3 text-sm">
+    [ SET BUDGET ]
+  </a>
+</div>
+
+{% else %}
+
+<!-- Score ring -->
+<div class="flex flex-col items-center py-6">
+  {% set score = overall_score %}
+  {% if score >= 90 %}
+    {% set ring_color = "#3dff6e" %}
+    {% set label = ">> TARGET LOCKED — COMPLIANT" %}
+    {% set label_color = "text-[var(--crt-green)]" %}
+  {% elif score >= 70 %}
+    {% set ring_color = "#ffb000" %}
+    {% set label = ">> TRACKING — MINOR DRIFT" %}
+    {% set label_color = "text-[var(--crt-amber)]" %}
+  {% elif score >= 50 %}
+    {% set ring_color = "#ff8c00" %}
+    {% set label = ">> WARNING — SIGNAL DEGRADED" %}
+    {% set label_color = "text-orange-400" %}
+  {% else %}
+    {% set ring_color = "#ff4d4d" %}
+    {% set label = ">> ALERT — TARGET LOST" %}
+    {% set label_color = "text-red-400" %}
+  {% endif %}
+
+  {% set circumference = 283 %}
+  {% set offset = circumference - (circumference * score / 100) %}
+
+  <div class="relative w-36 h-36">
+    <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="45" fill="none" stroke="#0d1f12" stroke-width="8"/>
+      <circle cx="50" cy="50" r="45" fill="none"
+        stroke="{{ ring_color }}" stroke-width="8"
+        stroke-linecap="round"
+        stroke-dasharray="{{ circumference }}"
+        stroke-dashoffset="{{ offset }}"
+        class="score-ring"/>
+    </svg>
+    <div class="absolute inset-0 flex flex-col items-center justify-center font-display">
+      <span class="text-4xl font-bold crt-glow">{{ score }}%</span>
+      <span class="text-xs text-[var(--crt-green-dim)]">TODAY</span>
+    </div>
+  </div>
+  <span class="mt-2 text-sm font-display font-medium {{ label_color }}">{{ label }}</span>
+</div>
+
+<!-- Active session banner -->
+{% if active_session %}
+<div class="mx-5 mb-4 crt-panel rounded p-4 font-display">
+  <div class="flex items-center justify-between mb-1">
+    <div class="flex items-center gap-2">
+      <span class="w-2 h-2 bg-[var(--crt-green)] rounded-full animate-pulse"></span>
+      <span class="text-[var(--crt-green)] text-sm crt-glow">TRACKING — {{ active_session.category|upper }}</span>
+    </div>
+    <span class="text-[var(--crt-green)] font-bold text-lg crt-glow" id="timer">0:00</span>
+  </div>
+  <form method="POST" action="/stop" class="mt-3">
+    <button type="submit"
+      class="w-full crt-btn-danger rounded py-2.5 text-sm">
+      [ TERMINATE SESSION ]
+    </button>
+  </form>
+</div>
+{% endif %}
+
+<!-- Category breakdown -->
+<div class="px-5 mb-4 font-display">
+  <h2 class="text-xs text-[var(--crt-green-dim)] tracking-wider mb-3">// TARGET BREAKDOWN</h2>
+  <div class="flex flex-col gap-3">
+    {% for s in stats %}
+    <div class="crt-panel rounded p-4">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-[var(--crt-green)] text-sm">{{ s.category|upper }}</span>
+        <span class="text-xs {% if s.over %}text-red-400{% else %}text-[var(--crt-green-dim)]{% endif %}">
+          {{ s.used }}M / {{ s.budget }}M
+        </span>
+      </div>
+      <div class="bg-black rounded-full h-1.5 overflow-hidden border crt-border">
+        <div class="h-full rounded-full transition-all duration-500
+          {% if s.over %}bg-red-500{% elif s.pct >= 80 %}bg-[var(--crt-amber)]{% else %}bg-[var(--crt-green)]{% endif %}"
+          style="width: {{ s.pct }}%"></div>
+      </div>
+      <div class="flex justify-between items-center mt-1.5">
+        <span class="text-xs text-[var(--crt-green-dim)]">{{ s.pct }}% consumed</span>
+        <span class="text-xs {% if s.score >= 90 %}text-[var(--crt-green)]{% elif s.score >= 70 %}text-[var(--crt-amber)]{% else %}text-red-400{% endif %}">
+          {{ s.score }}%
+        </span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Log a session -->
+{% if not active_session %}
+<div class="px-5 mt-2 font-display">
+  <h2 class="text-xs text-[var(--crt-green-dim)] tracking-wider mb-3">// INITIATE TRACKING</h2>
+  <form method="POST" action="/start" class="flex flex-col gap-3">
+    <select name="category"
+      class="crt-input rounded px-4 py-3 text-sm appearance-none">
+      {% for b in budgets %}
+      <option value="{{ b.category }}">{{ b.category|upper }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit"
+      class="crt-btn rounded py-3 flex items-center justify-center gap-2">
+      [ START SESSION ]
+    </button>
+  </form>
+</div>
+{% endif %}
+
+{% endif %}
+
+{% if active_session %}
+<script>
+  const startedAt = new Date("{{ active_session.started_at }}");
+  function updateTimer() {
+    const elapsed = Math.floor((Date.now() - startedAt.getTime()) / 1000);
+    const mins = Math.floor(elapsed / 60);
+    const secs = elapsed % 60;
+    document.getElementById('timer').textContent = mins + ':' + String(secs).padStart(2, '0');
+  }
+  updateTimer();
+  setInterval(updateTimer, 1000);
+</script>
+{% endif %}
+
+{% endblock %}
