@@ -3,3 +3,5 @@ __pycache__/
 screentime.db
 notify_checkin.log
 .DS_Store
+.venv/
+.pytest_cache/

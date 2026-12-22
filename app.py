@@ -1,4 +1,6 @@
 import functools
+import os
+import secrets
 from datetime import date, datetime, timedelta
 
 from flask import Flask, redirect, render_template, request, session, url_for
@@ -7,7 +9,9 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from database import get_db, init_db
 
 app = Flask(__name__)
-app.secret_key = 'screenfit-secret-change-me'
+# Set SCREENFIT_SECRET_KEY to stay signed in across restarts. Without it each run
+# gets a fresh random key, so no usable key ever lives in the repository.
+app.secret_key = os.environ.get('SCREENFIT_SECRET_KEY') or secrets.token_hex(32)
 
 
 # ---------------------------------------------------------------------------
@@ -330,4 +334,4 @@ def history():
 
 if __name__ == '__main__':
     init_db()
-    app.run(debug=True, port=5000)
+    app.run(debug=os.environ.get('SCREENFIT_DEBUG') == '1', port=5000)
